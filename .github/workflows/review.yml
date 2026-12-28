@@ -27,9 +27,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build candidate
+      - name: Build candidate and lint
+        env:
+          QPA_BASE_PATH: /Surface-sp-cifique-pour-les-d-butants-/
         run: |
           npm ci
+          npm run lint
           npm run build
       - name: Build reference
         working-directory: .review-reference
@@ -47,7 +50,34 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/qpa-playwright" --no-save --package-lock=false playwright@1.58.2
           "$RUNNER_TEMP/qpa-playwright/node_modules/.bin/playwright" install --with-deps chromium
       - name: Compare reference and candidate
+        env:
+          QPA_BASE_PATH: /Surface-sp-cifique-pour-les-d-butants-/
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/qpa-candidate.log 2>&1 &
           (cd .review-reference && npm run preview -- --host 127.0.0.1 --port 4174 --strictPort) > /tmp/qpa-reference.log 2>&1 &
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-review.mjs
+      - name: Validate renamed Pages path
+        env:
+          QPA_BASE_PATH: /QPA-Learning/
+        run: |
+          npm run build
+          npm run preview -- --host 127.0.0.1 --port 4175 --strictPort > /tmp/qpa-rename.log 2>&1 &
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-base.mjs 4175 /QPA-Learning/
+      - name: Validate independent root hosting
+        env:
+          QPA_BASE_PATH: /
+        run: |
+          npm run build
+          npm run preview -- --host 127.0.0.1 --port 4176 --strictPort > /tmp/qpa-root.log 2>&1 &
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-base.mjs 4176 /
+      - name: Create clean source archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/delivery"
+          git archive --format=zip --prefix=QPA-Learning/ -o "$RUNNER_TEMP/delivery/QPA-Learning-source.zip" HEAD .gitignore README.md eslint.config.js index.html package-lock.json package.json public src vite.config.js
+          unzip -l "$RUNNER_TEMP/delivery/QPA-Learning-source.zip"
+      - name: Upload source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: QPA-Learning-source
+          path: ${{ runner.temp }}/delivery/QPA-Learning-source.zip
+          retention-days: 30

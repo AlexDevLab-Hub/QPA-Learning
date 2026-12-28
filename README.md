@@ -9,11 +9,12 @@ Prérequis : Node.js 22.18+ (branche 22 LTS) et npm.
 ```bash
 npm ci
 npm run dev
+npm run lint
 npm run build
 npm run preview
 ```
 
-Le chemin de base actuel est `/Surface-sp-cifique-pour-les-d-butants-/`. Ouvrir l’URL affichée par Vite, avec ce chemin.
+Ouvrir l’URL affichée par Vite. Le développement local utilise la racine `/` par défaut.
 
 ## Organisation
 
@@ -32,10 +33,9 @@ Les répertoires `node_modules/` et `dist/` sont générés localement et ne doi
 
 GitHub Actions compile le projet avec `npm ci` et `npm run build`, puis publie `dist/` sur GitHub Pages à partir de `main`.
 
-Le site actuellement installé sur les postes utilise ce chemin de base. Ne pas renommer le dépôt ni modifier les paramètres GitHub Pages avant d'avoir organisé la migration des raccourcis.
+Le chemin de déploiement est calculé automatiquement à partir du nom du dépôt GitHub. Pour un hébergement différent, définir `QPA_BASE_PATH` (par exemple `/qpa-learning/`) avant `npm run build`. Une modification de l’adresse du site nécessite de mettre à jour les raccourcis installés.
 
 ## Maintenance
 
 Tester hors production avant fusion : navigation, langue et sa persistance, affichage des dix tuiles en portrait, animations et simulateurs, retour au hub, accès direct aux trois pages et icônes. Les données pédagogiques, les courbes et les styles doivent être conservés lors d'un refactoring.
 
-Les droits de réutilisation et les modalités d'hébergement doivent être validés avec l'entreprise avant diffusion hors du périmètre prévu.

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useMemo } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLanguage } from '../i18n/useLanguage.js'
 
@@ -9,7 +9,7 @@ export function HubBackLink() {
 }
 
 export function GlobalNitrogen() {
-  const molecules = useMemo(() => {
+  const [molecules] = useState(() => {
     return Array.from({ length: 95 }, (_, i) => ({
       id: i,
       left: -45 + Math.random() * 190,
@@ -18,7 +18,7 @@ export function GlobalNitrogen() {
       duration: 5 + Math.random() * 7,
       size: 5 + Math.random() * 7,
     }))
-  }, [])
+  })
 
   return (
     <div className="globalNitrogen">

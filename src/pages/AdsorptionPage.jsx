@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLanguage } from '../i18n/useLanguage.js'
 import { GlobalNitrogen, HubBackLink, TextCard } from '../components/LessonComponents.jsx'
@@ -206,7 +206,7 @@ function Nav() {
   )
 }
 function NitrogenField() {
-  const molecules = useMemo(() => {
+  const [molecules] = useState(() => {
     return Array.from({ length: 90 }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
@@ -215,7 +215,7 @@ function NitrogenField() {
       duration: 5 + Math.random() * 6,
       size: 5 + Math.random() * 7,
     }))
-  }, [])
+  })
 
   return (
     <div className="nitrogenField">
@@ -233,51 +233,6 @@ function NitrogenField() {
         />
       ))}
     </div>
-  )
-}
-
-function PremiumPoreVisual() {
-  const molecules = useMemo(() => {
-    return Array.from({ length: 34 }, (_, i) => ({
-      id: i,
-      left: 8 + Math.random() * 84,
-      top: 8 + Math.random() * 84,
-      delay: Math.random() * 4,
-    }))
-  }, [])
-
-  return (
-    <motion.div
-      className="premiumVisual"
-      initial={{ opacity: 0, y: 60, rotateX: 8 }}
-      animate={{ opacity: 1, y: 0, rotateX: 0 }}
-      transition={{ duration: 0.9 }}
-    >
-      <div className="rockSlice">
-        <div className="tunnel tunnel1" />
-        <div className="tunnel tunnel2" />
-        <div className="tunnel tunnel3" />
-        <div className="microCrack crack1" />
-        <div className="microCrack crack2" />
-        <div className="microCrack crack3" />
-      </div>
-
-      {molecules.map((m) => (
-        <span
-          key={m.id}
-          className="floatingDot"
-          style={{
-            left: `${m.left}%`,
-            top: `${m.top}%`,
-            animationDelay: `${m.delay}s`,
-          }}
-        />
-      ))}
-
-      <div className="caption">
-        Coupe simplifiée d’un matériau poreux : l’azote explore les cavités internes.
-      </div>
-    </motion.div>
   )
 }
 
@@ -399,10 +354,23 @@ function PoreShape({ className, fill }) {
   )
 }
 
+// Generate fresh animation parameters at mount, replay or slider change.
+// Reading stable state during render prevents unrelated renders from restarting particles.
+function createParticleStyles() {
+  return Array.from({ length: 5 }, () =>
+    Array.from({ length: 12 }, () => ({
+      '--dropDelay': `${Math.random() * 0.9}s`,
+      '--fallDuration': `${2.8 + Math.random() * 0.9}s`,
+      '--swayA': `${(Math.random() - 0.5) * 30}px`,
+    }))
+  )
+}
+
 function AdsorptionSequence() {
   const { tr } = useLanguage()
   const [step, setStep] = useState(0)
   const [replayKey, setReplayKey] = useState(0)
+  const [particleStyles, setParticleStyles] = useState(createParticleStyles)
   const sequenceRef = useRef(null)
 
   useEffect(() => {
@@ -410,6 +378,7 @@ function AdsorptionSequence() {
       ([entry]) => {
         if (entry.isIntersecting) {
           setStep(0)
+          setParticleStyles(createParticleStyles())
           setReplayKey((key) => key + 1)
         }
       },
@@ -452,7 +421,10 @@ function AdsorptionSequence() {
           min="0"
           max="3"
           value={step}
-          onChange={(e) => setStep(Number(e.target.value))}
+          onChange={(e) => {
+            setParticleStyles(createParticleStyles())
+            setStep(Number(e.target.value))
+          }}
         />
 
         <div className="state">{tr('Étape')} {step + 1}/4</div>
@@ -478,11 +450,7 @@ function AdsorptionSequence() {
       {Array.from({ length: 12 }).map((_, i) => (
         <span
           key={i}
-          style={{
-  '--dropDelay': `${Math.random() * 0.9}s`,
-  '--fallDuration': `${2.8 + Math.random() * 0.9}s`,
-  '--swayA': `${(Math.random() - 0.5) * 30}px`,
-}}
+          style={particleStyles[0][i]}
         />
       ))}
     </div>
@@ -495,11 +463,7 @@ function AdsorptionSequence() {
       {Array.from({ length: 12 }).map((_, i) => (
         <span
           key={i}
-          style={{
-  '--dropDelay': `${Math.random() * 0.9}s`,
-  '--fallDuration': `${2.8 + Math.random() * 0.9}s`,
-  '--swayA': `${(Math.random() - 0.5) * 30}px`,
-}}
+          style={particleStyles[1][i]}
         />
       ))}
     </div>
@@ -508,11 +472,7 @@ function AdsorptionSequence() {
       {Array.from({ length: 12 }).map((_, i) => (
         <span
           key={i}
-          style={{
-  '--dropDelay': `${Math.random() * 0.9}s`,
-  '--fallDuration': `${2.8 + Math.random() * 0.9}s`,
-  '--swayA': `${(Math.random() - 0.5) * 30}px`,
-}}
+          style={particleStyles[2][i]}
         />
       ))}
     </div>
@@ -525,11 +485,7 @@ function AdsorptionSequence() {
       {Array.from({ length: 12 }).map((_, i) => (
         <span
           key={i}
-          style={{
-  '--dropDelay': `${Math.random() * 0.9}s`,
-  '--fallDuration': `${2.8 + Math.random() * 0.9}s`,
-  '--swayA': `${(Math.random() - 0.5) * 30}px`,
-}}
+          style={particleStyles[3][i]}
         />
       ))}
     </div>
@@ -538,11 +494,7 @@ function AdsorptionSequence() {
       {Array.from({ length: 12 }).map((_, i) => (
         <span
           key={i}
-          style={{
-  '--dropDelay': `${Math.random() * 0.9}s`,
-  '--fallDuration': `${2.8 + Math.random() * 0.9}s`,
-  '--swayA': `${(Math.random() - 0.5) * 30}px`,
-}}
+          style={particleStyles[4][i]}
         />
       ))}
     </div>
@@ -901,102 +853,6 @@ function NitrogenCellSequence() {
   )
 }
 
-function CapillaryCondensation() {
-  const { tr } = useLanguage()
-  const [value, setValue] = useState(4)
-  const p = value / 100
-
-  const monoOpacity = clamp((p - 0.22) / 0.16, 0, 1)
-  const multiOpacity = clamp((p - 0.42) / 0.18, 0, 1)
-  const liquid = p < 0.68 ? 0 : clamp((p - 0.68) / 0.24, 0, 1) * 82
-  const macroLimit = p < 0.96 ? 0 : clamp((p - 0.96) / 0.04, 0, 1) * 55
-
-  let state = tr('Gaz dominant')
-  let text = tr('À très faible P/P₀, l’azote est surtout gazeux. Le mésopore n’est pas encore recouvert.')
-
-  if (p >= 0.22 && p < 0.42) {
-    state = tr('Monocouche')
-    text = tr('Une première couche apparaît sur les parois internes du mésopore.')
-  }
-
-  if (p >= 0.42 && p < 0.68) {
-    state = tr('Multicouche')
-    text = tr('Plusieurs couches se forment avant la condensation capillaire.')
-  }
-
-  if (p >= 0.68 && p < 0.96) {
-    state = tr('Condensation capillaire')
-    text = tr('Le centre du mésopore se remplit : une phase condensée apparaît.')
-  }
-
-  if (p >= 0.96) {
-    state = tr('Cas limite macropore')
-    text = tr('Très proche de P/P₀ = 1, les plus petits macropores peuvent commencer à se remplir.')
-  }
-
-  return (
-    <div className="simGrid">
-      <div className="controlPanel">
-        <div className="bigValue">P/P₀ = {p.toFixed(2)}</div>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={value}
-          onChange={(e) => setValue(Number(e.target.value))}
-        />
-        <div className="state">{state}</div>
-        <p>{text}</p>
-      </div>
-
-      <div className="cleanCapillary">
-        <div className="capTitle">{tr('Mésopore : monocouche → multicouche → condensation')}</div>
-
-        <div className="capPore">
-          <div className="capWall left" />
-          <div className="capWall right" />
-
-          <div className="capMono left" style={{ opacity: monoOpacity }}>
-            {Array.from({ length: 12 }).map((_, i) => <span key={i} />)}
-          </div>
-          <div className="capMono right" style={{ opacity: monoOpacity }}>
-            {Array.from({ length: 12 }).map((_, i) => <span key={i} />)}
-          </div>
-
-          <div className="capMulti left" style={{ opacity: multiOpacity }}>
-            {Array.from({ length: 10 }).map((_, i) => <span key={i} />)}
-          </div>
-          <div className="capMulti right" style={{ opacity: multiOpacity }}>
-            {Array.from({ length: 10 }).map((_, i) => <span key={i} />)}
-          </div>
-
-          <motion.div
-            className="capLiquid"
-            animate={{ height: `${liquid}%` }}
-            transition={{ duration: 0.4 }}
-          />
-          <motion.div
-            className="capMeniscus"
-            animate={{ bottom: `${liquid}%`, opacity: liquid > 4 ? 1 : 0 }}
-            transition={{ duration: 0.4 }}
-          />
-        </div>
-
-        <div className="smallMacro">
-          <span>{tr('Petit macropore\ncas limite près de 1').split('\n')[0]}<br />{tr('Petit macropore\ncas limite près de 1').split('\n')[1]}</span>
-          <div className="smallMacroTube">
-            <motion.div
-              className="smallMacroFill"
-              animate={{ height: `${macroLimit}%` }}
-              transition={{ duration: 0.4 }}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function BETConclusion() {
   const { tr } = useLanguage()
   const [paused, setPaused] = useState(false)
@@ -1029,11 +885,6 @@ function BETConclusion() {
 }, [])
   const smoothMolecules = [
     0.06, 0.14, 0.22, 0.30, 0.38, 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 0.94,
-  ]
-
-  const porousMolecules = [
-    0.04, 0.10, 0.16, 0.22, 0.28, 0.34, 0.40, 0.46, 0.52, 0.58,
-    0.64, 0.70, 0.76, 0.82, 0.88, 0.94,
   ]
 
   return (
@@ -1127,35 +978,6 @@ function BETConclusion() {
           {tr('Plus les molécules accèdent à des surfaces internes, plus la surface BET calculée augmente.')}
         </p>
       </div>
-    </div>
-  )
-}
-
-function EnergyVisual() {
-  const { tr } = useLanguage()
-
-  return (
-    <div className="energyBox">
-      <div className="wall left" />
-      <div className="wall right" />
-      <motion.div
-        className="centralMolecule"
-        animate={{ y: [0, -18, 0], scale: [1, 1.08, 1] }}
-        transition={{ duration: 2.2, repeat: Infinity }}
-      />
-      <motion.div
-        className="force leftForce"
-        animate={{ opacity: [0.3, 1, 0.3], scaleX: [0.6, 1, 0.6] }}
-        transition={{ duration: 1.6, repeat: Infinity }}
-      />
-      <motion.div
-        className="force rightForce"
-        animate={{ opacity: [0.3, 1, 0.3], scaleX: [0.6, 1, 0.6] }}
-        transition={{ duration: 1.6, repeat: Infinity }}
-      />
-      <p>
-        {tr('Dans un micropore, deux parois proches attirent la molécule en même temps.')}
-      </p>
     </div>
   )
 }
