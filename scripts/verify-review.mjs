@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
 import { readFile, readdir } from 'node:fs/promises'
 
 const base = '/Surface-sp-cifique-pour-les-d-butants-/'
@@ -42,6 +41,7 @@ for (const origin of origins) {
 }
 console.log('PASS: manifest and icons')
 
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const browser = await chromium.launch({ headless: true })
 async function exercise(origin, viewport, language) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce' })
