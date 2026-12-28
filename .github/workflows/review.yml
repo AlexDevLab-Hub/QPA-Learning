@@ -26,7 +26,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Build candidate
         run: |
           npm ci
@@ -40,7 +40,8 @@ jobs:
         run: |
           npm audit --json > /tmp/qpa-audit.json || true
           node -e 'const a=require("/tmp/qpa-audit.json"); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:x.title)}))},null,2))'
-          npm audit --omit=dev || true
+          npm audit --omit=dev
+          npm audit
       - name: Install isolated browser test dependency
         run: |
           npm install --prefix "$RUNNER_TEMP/qpa-playwright" --no-save --package-lock=false playwright@1.58.2

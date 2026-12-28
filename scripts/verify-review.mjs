@@ -16,8 +16,11 @@ const css = async (dir) => {
   const files = (await readdir(dir + '/assets')).filter(name => name.endsWith('.css')).sort()
   return Promise.all(files.map(name => readFile(dir + '/assets/' + name, 'utf8')))
 }
-assert.deepEqual(await css('dist'), await css('.review-reference/dist'), 'Compiled CSS must stay identical')
-console.log('PASS: static route entries and compiled CSS')
+for (const path of ['src/App.css','src/index.css','src/hub/hub.css']) {
+  assert.deepEqual(await readFile(path), await readFile('.review-reference/' + path), 'CSS source must stay byte-identical')
+}
+const compiledMatch = JSON.stringify(await css('dist')) === JSON.stringify(await css('.review-reference/dist'))
+console.log('PASS: static route entries and CSS source; compiled CSS identical: ' + compiledMatch)
 
 for (const origin of origins) {
   let ready = false
@@ -63,6 +66,13 @@ async function exercise(origin, viewport, language) {
     await page.locator('main').waitFor()
     await page.waitForTimeout(250)
   }
+  const styles = async (selectors) => page.evaluate(selectors => {
+    return selectors.flatMap(selector => Array.from(document.querySelectorAll(selector)).slice(0, 10).map(node => {
+      const css = getComputedStyle(node)
+      const r = node.getBoundingClientRect()
+      return [selector, ...[r.width, r.height].map(Math.round), ...['display', 'gridTemplateColumns', 'color', 'backgroundColor', 'fontSize', 'fontFamily', 'fontWeight', 'padding', 'borderRadius', 'borderWidth', 'position'].map(p => css[p])]
+    }))
+  }, selectors)
   const snapshot = () => page.locator('main').evaluate(main => {
     const clone = main.cloneNode(true)
     clone.querySelectorAll('[style]').forEach(node => node.removeAttribute('style'))
@@ -82,6 +92,7 @@ async function exercise(origin, viewport, language) {
       assert.ok(geometry.every(r => r[4] <= viewport.height), 'All ten tiles fit the portrait viewport')
     }
     snapshots.push(geometry)
+    snapshots.push(await styles(['.qpa-hub', '.qpa-hub-header', '.qpa-tile', '.qpa-tile h2', '.qpa-tile-status']))
     const other = language === 'fr' ? 'EN' : 'FR'
     await page.locator('.qpa-hub-language').getByRole('button', { name: other }).click()
     assert.equal(await page.locator('html').getAttribute('lang'), other.toLowerCase())
@@ -92,6 +103,7 @@ async function exercise(origin, viewport, language) {
     assert.ok(page.url().includes('/adsorption'))
     snapshots.push(await snapshot())
     assert.equal(await page.locator('.nav a').count(), 8)
+    snapshots.push(await styles(['.adsorptionTopbar', '.nav', '.qpa-back-home', '.languageSwitcher', '#intro h1', '.journeyNav']))
     const sliders = page.locator('input[type="range"]')
     const count = await sliders.count()
     assert.equal(count, 4)
@@ -113,6 +125,7 @@ async function exercise(origin, viewport, language) {
     await page.locator('.determinationGrid').waitFor()
     assert.equal(await page.locator('.determinationCard').count(), 4)
     snapshots.push(await snapshot())
+    snapshots.push(await styles(['.lessonBackControls .backButton', '.lessonBackControls .qpa-back-home', '.determinationCard', '.animatedGraph']))
     assert.equal(await page.locator('.graphBetZone').getAttribute('d'), 'M62 148.89331 C86.33773 120.15127, 113.0044 112, 142 112')
     const pause = page.locator('.graphPauseButton').first()
     await pause.click()
@@ -123,6 +136,7 @@ async function exercise(origin, viewport, language) {
     await page.locator('.equipmentGrid').waitFor()
     assert.equal(await page.locator('.equipmentFlip').count(), 6)
     assert.equal(await page.locator('.deviceFlip').count(), 3)
+    snapshots.push(await styles(['.equipmentGrid', '.equipmentFlip', '.deviceFlip']))
     snapshots.push(await snapshot())
     await page.locator('.lessonBackControls .backButton').click()
     await page.locator('.determinationGrid').waitFor()

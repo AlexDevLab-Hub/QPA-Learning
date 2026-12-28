@@ -4,7 +4,7 @@ Portail pédagogique consacré aux techniques analytiques du laboratoire. Le mod
 
 ## Démarrage local
 
-Prérequis : Node.js 20.19+ (sur la branche 20) ou une version LTS compatible, et npm.
+Prérequis : Node.js 22.18+ (branche 22 LTS) et npm.
 
 ```bash
 npm ci
