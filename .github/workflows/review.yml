@@ -58,14 +58,14 @@ jobs:
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-review.mjs
       - name: Validate renamed Pages path
         env:
-          QPA_BASE_PATH: /QPA-Learning/
+          QPA_BASE_PATH: /QPA-e-learning/
         run: |
           npm run build
-          mkdir -p "$RUNNER_TEMP/qpa-static/QPA-Learning"
-          cp -a dist/. "$RUNNER_TEMP/qpa-static/QPA-Learning/"
+          mkdir -p "$RUNNER_TEMP/qpa-static/QPA-e-learning"
+          cp -a dist/. "$RUNNER_TEMP/qpa-static/QPA-e-learning/"
           python3 -m http.server 4175 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qpa-static" > /tmp/qpa-rename.log 2>&1 &
           trap 'cat /tmp/qpa-rename.log' EXIT
-          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-base.mjs 4175 /QPA-Learning/
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-base.mjs 4175 /QPA-e-learning/
       - name: Validate independent root hosting
         env:
           QPA_BASE_PATH: /
