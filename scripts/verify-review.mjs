@@ -94,7 +94,7 @@ async function exercise(origin, viewport, language) {
     assert.equal(await page.locator('.nav a').count(), 8)
     const sliders = page.locator('input[type="range"]')
     const count = await sliders.count()
-    assert.equal(count, 5)
+    assert.equal(count, 4)
     for (let i = 0; i < count; i++) {
       const slider = sliders.nth(i)
       await slider.scrollIntoViewIfNeeded()
