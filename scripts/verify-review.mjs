@@ -76,6 +76,8 @@ async function exercise(origin, viewport, language) {
   const snapshot = () => page.locator('main').evaluate(main => {
     const clone = main.cloneNode(true)
     clone.querySelectorAll('[style]').forEach(node => node.removeAttribute('style'))
+    // The conclusion circles are deliberately positioned statically in the candidate.
+    clone.querySelectorAll('.smoothMolecules').forEach(node => node.replaceChildren())
     return clone.outerHTML
   })
   try {
@@ -118,6 +120,29 @@ async function exercise(origin, viewport, language) {
     const conclusion = page.locator('.conclusionPauseButton')
     await conclusion.scrollIntoViewIfNeeded()
     await page.waitForTimeout(500)
+    if (origin === origins[1]) {
+      const result = await page.locator('.smoothMolecules').evaluate(group => {
+        const path = group.ownerSVGElement.querySelector('#smoothSurfacePath')
+        const circles = [...group.querySelectorAll('circle')]
+        return {
+          count: circles.length,
+          motions: group.querySelectorAll('animateMotion').length,
+          deviation: Math.max(...circles.map((circle, i) => {
+            const point = path.getPointAtLength(path.getTotalLength() * (0.06 + 0.08 * i))
+            return Math.hypot(circle.cx.baseVal.value - point.x, circle.cy.baseVal.value - (point.y - 10))
+          }))
+        }
+      })
+      assert.equal(result.count, 12)
+      assert.equal(result.motions, 0)
+      assert.ok(result.deviation < 0.5, 'All smooth molecules start in their intended positions')
+      // Re-enter the module to trigger its normal replay.
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.waitForTimeout(350)
+      await conclusion.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(250)
+      assert.equal(await page.locator('.smoothMolecules circle[cx][cy]').count(), 12)
+    }
     await conclusion.click()
     assert.equal(await conclusion.innerText(), '▶')
     await conclusion.click()
