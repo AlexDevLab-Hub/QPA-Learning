@@ -61,14 +61,18 @@ jobs:
           QPA_BASE_PATH: /QPA-Learning/
         run: |
           npm run build
-          npm run preview -- --host 127.0.0.1 --port 4175 --strictPort > /tmp/qpa-rename.log 2>&1 &
+          mkdir -p "$RUNNER_TEMP/qpa-static/QPA-Learning"
+          cp -a dist/. "$RUNNER_TEMP/qpa-static/QPA-Learning/"
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qpa-static" > /tmp/qpa-rename.log 2>&1 &
+          trap 'cat /tmp/qpa-rename.log' EXIT
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-base.mjs 4175 /QPA-Learning/
       - name: Validate independent root hosting
         env:
           QPA_BASE_PATH: /
         run: |
           npm run build
-          npm run preview -- --host 127.0.0.1 --port 4176 --strictPort > /tmp/qpa-root.log 2>&1 &
+          python3 -m http.server 4176 --bind 127.0.0.1 --directory "$PWD/dist" > /tmp/qpa-root.log 2>&1 &
+          trap 'cat /tmp/qpa-root.log' EXIT
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-base.mjs 4176 /
       - name: Create clean source archive
         run: |
