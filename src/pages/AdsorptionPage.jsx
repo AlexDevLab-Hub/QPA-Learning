@@ -883,8 +883,10 @@ function BETConclusion() {
 
   return () => observer.disconnect()
 }, [])
+  // Fixed arc-length positions keep molecules on the sample from the first frame.
   const smoothMolecules = [
-    0.06, 0.14, 0.22, 0.30, 0.38, 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 0.94,
+    [68.242, 158.626], [89.786, 140.651], [114.313, 126.979], [140.655, 117.211], [168.037, 110.942], [195.97, 107.879],
+    [224.049, 107.88], [251.982, 110.945], [279.363, 117.216], [305.703, 126.987], [330.228, 140.66], [351.769, 158.638],
   ]
 
   return (
@@ -922,19 +924,8 @@ function BETConclusion() {
             />
 
             <g className="smoothMolecules">
-  {smoothMolecules.map((p, i) => (
-    <circle key={i} r="6.5" transform="translate(0 -10)">
-      <animateMotion
-        dur="0.01s"
-        begin={`${p}s`}
-        fill="freeze"
-        keyPoints={`${p};${p}`}
-        keyTimes="0;1"
-        calcMode="linear"
-      >
-        <mpath href="#smoothSurfacePath" />
-      </animateMotion>
-    </circle>
+  {smoothMolecules.map(([x, y]) => (
+    <circle key={x} cx={x} cy={y} r="6.5" />
   ))}
 </g>
 
