@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { readFile, readdir } from 'node:fs/promises'
+
+const base = '/Surface-sp-cifique-pour-les-d-butants-/'
+const origins = ['http://127.0.0.1:4174', 'http://127.0.0.1:4173']
+const routes = ['', 'adsorption/', 'determinations/', 'equipements/']
+
+// The workflow compares fresh builds, not the previously committed dist folder.
+for (const dir of ['dist', '.review-reference/dist']) {
+  for (const route of routes) {
+    const html = await readFile(dir + '/' + route + 'index.html', 'utf8')
+    assert.ok(html.includes(base), 'Static entry has the production base path: ' + route)
+  }
+}
+const css = async (dir) => {
+  const files = (await readdir(dir + '/assets')).filter(name => name.endsWith('.css')).sort()
+  return Promise.all(files.map(name => readFile(dir + '/assets/' + name, 'utf8')))
+}
+assert.deepEqual(await css('dist'), await css('.review-reference/dist'), 'Compiled CSS must stay identical')
+console.log('PASS: static route entries and compiled CSS')
+
+for (const origin of origins) {
+  let ready = false
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      ready = (await fetch(origin + base)).ok
+      if (ready) break
+    } catch { /* Wait for preview server. */ }
+    await new Promise(resolve => setTimeout(resolve, 500))
+  }
+  assert.ok(ready, 'Preview server unavailable: ' + origin)
+  const manifest = await (await fetch(origin + base + 'site.webmanifest')).json()
+  assert.equal(manifest.name, 'QPA Learning')
+  assert.equal(manifest.start_url, './')
+  assert.equal(manifest.scope, './')
+  for (const icon of manifest.icons) {
+    const response = await fetch(new URL(icon.src, origin + base))
+    assert.ok(response.ok)
+    assert.ok(response.headers.get('content-type')?.includes('image/png'))
+  }
+}
+console.log('PASS: manifest and icons')
+
+const browser = await chromium.launch({ headless: true })
+async function exercise(origin, viewport, language) {
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce' })
+  await context.addInitScript(lang => {
+    localStorage.setItem('siteLanguage', lang)
+    let seed = 123456
+    Math.random = () => {
+      seed = (1664525 * seed + 1013904223) >>> 0
+      return seed / 4294967296
+    }
+  }, language)
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const snapshots = []
+  const go = async route => {
+    const response = await page.goto(origin + base + route)
+    assert.equal(response.status(), 200)
+    await page.locator('main').waitFor()
+    await page.waitForTimeout(250)
+  }
+  const snapshot = () => page.locator('main').evaluate(main => {
+    const clone = main.cloneNode(true)
+    clone.querySelectorAll('[style]').forEach(node => node.removeAttribute('style'))
+    return clone.outerHTML
+  })
+  try {
+    await go('')
+    assert.equal(await page.locator('.qpa-tile').count(), 10)
+    assert.equal(await page.locator('.qpa-tile.qpa-available').count(), 1)
+    assert.equal(await page.locator('.qpa-tile.qpa-upcoming').count(), 9)
+    snapshots.push(await snapshot())
+    const geometry = await page.locator('.qpa-tile').evaluateAll(nodes => nodes.map(node => {
+      const r = node.getBoundingClientRect()
+      return [r.x, r.y, r.width, r.height, r.bottom].map(Math.round)
+    }))
+    if (viewport.height === 1920) {
+      assert.ok(geometry.every(r => r[4] <= viewport.height), 'All ten tiles fit the portrait viewport')
+    }
+    snapshots.push(geometry)
+    const other = language === 'fr' ? 'EN' : 'FR'
+    await page.locator('.qpa-hub-language').getByRole('button', { name: other }).click()
+    assert.equal(await page.locator('html').getAttribute('lang'), other.toLowerCase())
+    assert.equal(await page.evaluate(() => localStorage.getItem('siteLanguage')), other.toLowerCase())
+    await page.locator('.qpa-hub-language').getByRole('button', { name: language.toUpperCase() }).click()
+    await page.locator('.qpa-tile.qpa-available').click()
+    await page.locator('#intro').waitFor()
+    assert.ok(page.url().includes('/adsorption'))
+    snapshots.push(await snapshot())
+    assert.equal(await page.locator('.nav a').count(), 8)
+    const sliders = page.locator('input[type="range"]')
+    const count = await sliders.count()
+    assert.equal(count, 5)
+    for (let i = 0; i < count; i++) {
+      const slider = sliders.nth(i)
+      await slider.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(500)
+      await slider.press('End')
+      assert.equal(await slider.inputValue(), await slider.getAttribute('max'))
+      snapshots.push(await slider.locator('..').innerText())
+    }
+    const conclusion = page.locator('.conclusionPauseButton')
+    await conclusion.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(500)
+    await conclusion.click()
+    assert.equal(await conclusion.innerText(), '▶')
+    await conclusion.click()
+    await page.locator('.journeyLinks a[href$="/determinations"]').click()
+    await page.locator('.determinationGrid').waitFor()
+    assert.equal(await page.locator('.determinationCard').count(), 4)
+    snapshots.push(await snapshot())
+    assert.equal(await page.locator('.graphBetZone').getAttribute('d'), 'M62 148.89331 C86.33773 120.15127, 113.0044 112, 142 112')
+    const pause = page.locator('.graphPauseButton').first()
+    await pause.click()
+    assert.equal(await page.locator('.graphPaused').count(), 1)
+    await pause.click()
+    assert.equal(await page.locator('.graphPaused').count(), 0)
+    await page.locator('.equipmentButtonWrapper a').click()
+    await page.locator('.equipmentGrid').waitFor()
+    assert.equal(await page.locator('.equipmentFlip').count(), 6)
+    assert.equal(await page.locator('.deviceFlip').count(), 3)
+    snapshots.push(await snapshot())
+    await page.locator('.lessonBackControls .backButton').click()
+    await page.locator('.determinationGrid').waitFor()
+    await page.locator('.lessonBackControls .qpa-back-home').click()
+    await page.locator('.qpa-hub-grid').waitFor()
+    for (const route of routes.slice(1)) {
+      await go(route)
+      snapshots.push(await page.locator('main').getAttribute('class'))
+    }
+    assert.deepEqual(errors, [], 'No uncaught browser errors')
+    return snapshots
+  } finally {
+    await context.close()
+  }
+}
+try {
+  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1080, height: 1920 }, { width: 390, height: 844 }]) {
+    for (const language of ['fr', 'en']) {
+      const reference = await exercise(origins[0], viewport, language)
+      const candidate = await exercise(origins[1], viewport, language)
+      assert.deepEqual(candidate, reference, 'Rendered content and hub layout must match')
+      console.log('PASS: ' + viewport.width + 'x' + viewport.height + ' ' + language + ' — navigation, sliders, pause, graph, direct routes')
+    }
+  }
+} finally {
+  await browser.close()
+}
