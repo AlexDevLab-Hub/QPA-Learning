@@ -2,6 +2,7 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import './App.css'
+import HubPage from './hub/HubPage.jsx'
 
 const translations = {
   "en": {
@@ -179,6 +180,7 @@ function ScrollToTop() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.title = pathname === '/' ? 'QPA Learning' : "Comprendre l'adsorption d'azote"
   }, [pathname])
 
   return null
@@ -198,7 +200,9 @@ function HomePage() {
   return (
     <main className="page">
       <GlobalNitrogen />
-      <Nav />
+      <header className="adsorptionTopbar">
+        <HubBackLink />
+        <Nav />
 
     <div className="languageSwitcher">
   <button
@@ -228,6 +232,7 @@ function HomePage() {
     EN
   </button>
 </div>
+      </header>
 
       <section id="intro" className="section hero heroFull">
   <NitrogenField />
@@ -246,7 +251,7 @@ function HomePage() {
   </span>
 
   <div className="journeyLinks">
-    <Link to="/" className="journeyLink active">
+    <Link to="/adsorption" className="journeyLink active">
       {tr('Adsorption')}
     </Link>
 
@@ -374,13 +379,24 @@ function HomePage() {
   )
 }
 
+function HubRoute() {
+  const { language, setLanguage } = useLanguage()
+  return <HubPage language={language} setLanguage={setLanguage} />
+}
+
+function HubBackLink() {
+  const { language } = useLanguage()
+  return <Link className="qpa-back-home" to="/">{language === 'en' ? '← Back to hub' : '← Retour au HUB'}</Link>
+}
+
 function App() {
   return (
     <LanguageProvider>
       <ScrollToTop />
 
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HubRoute />} />
+        <Route path="/adsorption" element={<HomePage />} />
         <Route path="/determinations" element={<DeterminationsPage />} />
         <Route path="/equipements" element={<EquipementsPage />} />
       </Routes>
@@ -1416,9 +1432,12 @@ function EquipementsPage() {
     <main className="page">
       <GlobalNitrogen />
 
-      <Link className="backButton" to="/determinations">
-        {tr('← Retour')}
-      </Link>
+      <div className="lessonBackControls">
+        <HubBackLink />
+        <Link className="backButton" to="/determinations">
+          {tr('← Retour')}
+        </Link>
+      </div>
 
       <section className="section">
         <TextCard
@@ -1560,9 +1579,12 @@ function DeterminationsPage() {
     <main className="page">
       <GlobalNitrogen />
 
-      <Link className="backButton" to="/">
-        {tr('← Retour')}
-      </Link>
+      <div className="lessonBackControls">
+        <HubBackLink />
+        <Link className="backButton" to="/adsorption">
+          {tr('← Retour')}
+        </Link>
+      </div>
 
       <section className="section">
         <TextCard
@@ -1682,7 +1704,7 @@ const desorptionPath =
       {type === 'bet' && (
   <path
     className="graphBetZone"
-    d="M62 142 C82 124, 106 114, 142 112"
+    d="M62 148.89331 C86.33773 120.15127, 113.0044 112, 142 112"
   />
 )}
 
