@@ -1,8 +1,28 @@
-# QPA Learning
+<p align="center">
+  <img src="public/android-chrome-192x192.png" alt="Logo QPA Learning" width="100">
+</p>
 
-Portail pédagogique consacré aux techniques analytiques du laboratoire. Il présente les principes scientifiques et les équipements au moyen d'illustrations, de graphiques et de simulations interactives.
+<h1 align="center">QPA Learning</h1>
 
-[Accéder à la plateforme](https://alexdevlab-hub.github.io/QPA-Learning/)
+<p align="center">
+  Plateforme pédagogique dédiée aux techniques analytiques du laboratoire.
+</p>
+
+<p align="center">
+  <a href="https://alexdevlab-hub.github.io/QPA-Learning/"><strong>Accéder à la plateforme</strong></a>
+  ·
+  <a href="https://github.com/AlexDevLab-Hub/QPA-Learning/releases/tag/v1.0.0">Version stable 1.0.0</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/AlexDevLab-Hub/QPA-Learning/actions/workflows/validate.yml">
+    <img src="https://github.com/AlexDevLab-Hub/QPA-Learning/actions/workflows/validate.yml/badge.svg?branch=main" alt="État des tests automatisés">
+  </a>
+</p>
+
+## Présentation
+
+QPA Learning permet de découvrir les principes scientifiques et les équipements du laboratoire au moyen d'illustrations, de graphiques et de simulations interactives. Le portail centralise les parcours pédagogiques dans une interface commune conçue pour la consultation sur ordinateur, mobile et écran vertical.
 
 ## Fonctionnalités
 
@@ -12,9 +32,28 @@ Portail pédagogique consacré aux techniques analytiques du laboratoire. Il pr�
 - Interface bilingue français/anglais, adaptée aux écrans horizontaux, verticaux et mobiles.
 - Installation en tant qu'application web via les navigateurs compatibles.
 
+## Technologies
+
+| Technologie | Rôle |
+| --- | --- |
+| React 19 et JavaScript | Composants et logique de l'interface |
+| Vite 8 | Développement local et compilation |
+| React Router 7 | Navigation entre les parcours |
+| Framer Motion 12 et CSS | Animations et mise en page |
+| Lucide React | Pictogrammes d'interface |
+| ESLint et Playwright | Analyse statique et vérifications automatisées |
+| GitHub Actions et GitHub Pages | Validation et publication |
+
 ## Démarrage
 
 Prérequis : Node.js 22.18+ (branche 22 LTS) et npm.
+
+Cloner le dépôt puis ouvrir le dossier du projet :
+
+```bash
+git clone https://github.com/AlexDevLab-Hub/QPA-Learning.git
+cd QPA-Learning
+```
 
 ```bash
 npm ci
@@ -62,4 +101,6 @@ Conserver les contenus scientifiques, les courbes, les animations et la compatib
 
 ## Versionnement
 
-Le projet utilise un versionnement de type majeur.mineur.correctif. Voir [CHANGELOG.md](CHANGELOG.md) pour les évolutions.
+Le projet utilise un versionnement de type **majeur.mineur.correctif** : évolution majeure, ajout de fonctionnalités et corrections respectivement.
+
+Consulter l'[historique des versions](CHANGELOG.md) et les [versions publiées](https://github.com/AlexDevLab-Hub/QPA-Learning/releases) pour suivre les évolutions.
