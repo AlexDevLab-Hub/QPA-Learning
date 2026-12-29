@@ -1,0 +1,201 @@
+/* Degassing shares the adsorption cards and walls; motion is scoped here. */
+
+#degassing {
+  scroll-margin-top: 90px;
+}
+
+.degassingGrid > * {
+  min-width: 0;
+}
+
+@media (min-width: 981px) {
+  .degassingGrid > .controlPanel {
+    /* Let the visual set the row height, independently of the active text. */
+    contain: size;
+    align-self: stretch;
+  }
+
+  .degassingGrid > .controlPanel > * {
+    flex-shrink: 0;
+  }
+}
+
+.degassingVisual {
+  --vacuum-color: #a5dcec;
+  /* Keep the inherited 520px visual independent of the changing text height. */
+  align-self: start;
+}
+
+.degassingVisual .seqTitle {
+  max-width: calc(100% - 98px);
+}
+
+.degassingVisual .seqPore {
+  z-index: 1;
+}
+
+.degassingVisual .seqWall {
+  animation: none;
+  transition: none;
+}
+
+.degassingParticles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.degassingMono {
+  /* Position and particle diameter come from .seqMono and .seqMono span. */
+  width: 13px;
+  opacity: 1;
+  transition: none;
+}
+
+.degassingMono .degassingParticle {
+  position: absolute;
+  top: calc((100% - 13px) * var(--site-position));
+  left: 0;
+}
+
+.degassingMono .degassingParticle::before {
+  background: var(--contaminant-color);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 0 10px var(--contaminant-glow);
+}
+
+.degassingParticle.contaminant0 {
+  --contaminant-color: #cfad73;
+  --contaminant-glow: rgba(207, 173, 115, 0.30);
+}
+
+.degassingParticle.contaminant1 {
+  --contaminant-color: #c496a4;
+  --contaminant-glow: rgba(196, 150, 164, 0.30);
+}
+
+.degassingParticle.contaminant2 {
+  --contaminant-color: #a49cc9;
+  --contaminant-glow: rgba(164, 156, 201, 0.30);
+}
+
+.degassingParticle.departing {
+  animation: degassingEscape var(--escape-duration) cubic-bezier(0.4, 0, 1, 1) var(--escape-delay) forwards;
+  will-change: transform, opacity;
+}
+
+.degassingParticle.evacuated {
+  opacity: 0;
+}
+
+@keyframes degassingEscape {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--escape-drift), -540px, 0) scale(0.65);
+    opacity: 0;
+  }
+}
+
+.degassingVacuum {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 50%;
+  width: 40px;
+  transform: translateX(-50%);
+  color: var(--vacuum-color);
+  pointer-events: none;
+  transition: color 0.4s ease;
+}
+
+.degassingVacuum svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.degassingFlowLine,
+.degassingFlowHighlight {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.degassingFlowLine {
+  stroke-width: 1.1;
+  opacity: 0.34;
+}
+
+.degassingFlowHighlight {
+  stroke-width: 1.65;
+  stroke-dasharray: 14 86;
+  opacity: 0.88;
+  filter: drop-shadow(0 0 2px currentColor);
+  animation: degassingVacuumFlux 2.6s linear infinite;
+}
+
+.degassingArrowHead {
+  fill: currentColor;
+  opacity: 0.72;
+}
+
+@keyframes degassingVacuumFlux {
+  to { stroke-dashoffset: -100; }
+}
+
+.degassingVisual.heating {
+  --vacuum-color: #f29a7b;
+  border-color: rgba(242, 154, 123, 0.28);
+}
+
+.degassingVisual.heating::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, rgba(240, 115, 78, 0.17), transparent 65%);
+  box-shadow: inset 0 0 38px rgba(240, 115, 78, 0.08);
+  animation: degassingWarmGlow 3s ease-in-out infinite;
+}
+
+.degassingHeat {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 48px;
+  height: 36px;
+  color: #f29a7b;
+  z-index: 2;
+}
+
+.degassingHeat path {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+@keyframes degassingWarmGlow {
+  50% { opacity: 0.55; }
+}
+
+.degassingOffscreen .departing,
+.degassingOffscreen .degassingFlowHighlight,
+.degassingOffscreen::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .degassingParticle.departing {
+    animation: none;
+    opacity: 0;
+  }
+
+  .degassingFlowHighlight,
+  .degassingVisual.heating::after {
+    animation: none;
+  }
+}
+

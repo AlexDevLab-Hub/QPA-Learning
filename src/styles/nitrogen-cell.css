@@ -1,0 +1,220 @@
+/* The cell sequence reuses the cards; its longest copy sets a stable grid row. */
+
+#nitrogen-cell {
+  scroll-margin-top: 90px;
+}
+
+@media (min-width: 981px) and (max-width: 1150px) {
+  .nav {
+    gap: 4px;
+  }
+
+  .nav a {
+    padding-inline: 7px;
+  }
+}
+
+.nitrogenCellGrid > * {
+  min-width: 0;
+}
+
+.nitrogenCellTitle,
+.nitrogenCellCopy {
+  display: grid;
+}
+
+.nitrogenCellTitle {
+  font-size: clamp(28px, 2.2vw, 32px);
+}
+
+.nitrogenCellTitle > span,
+.nitrogenCellCopy > p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nitrogenCellTitle > .active,
+.nitrogenCellCopy > .active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.nitrogenCellGrid > .controlPanel > * {
+  flex-shrink: 0;
+}
+
+.nitrogenCellDiagram {
+  position: absolute;
+  inset: 16px;
+}
+
+.nitrogenCellDiagram svg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 100%;
+  max-height: 480px;
+  overflow: visible;
+}
+
+.nitrogenDewarWall {
+  fill: rgba(148, 163, 184, 0.055);
+  stroke: rgba(148, 197, 253, 0.42);
+  stroke-width: 2;
+}
+
+.nitrogenDewarRim,
+.nitrogenLiquidLevel,
+.nitrogenCellRim {
+  stroke: rgba(165, 220, 236, 0.6);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.nitrogenCellGlass {
+  stroke: rgba(203, 213, 225, 0.7);
+  stroke-width: 1.6;
+}
+
+.nitrogenSolidSample {
+  stroke: rgba(226, 232, 240, 0.55);
+  stroke-width: 1;
+}
+
+.nitrogenCellParticle circle {
+  fill: #f8fafc;
+  filter: drop-shadow(0 0 3px rgba(219, 234, 254, 0.38));
+}
+
+.nitrogenCellStep1 .nitrogenCellParticle.freeGas .nitrogenGasMotion {
+  animation: nitrogenGasDrift var(--drift-duration) ease-in-out var(--drift-delay) infinite alternate;
+  animation-duration: calc(var(--drift-duration) * 0.75);
+}
+
+/* Entry, adsorption and thermal colour each own a separate element/property. */
+.nitrogenCellStep1 .nitrogenCellEntry {
+  animation: nitrogenGasEnter var(--entry-duration) linear var(--entry-delay) both;
+  will-change: transform, opacity;
+}
+
+@keyframes nitrogenGasEnter {
+  from { transform: translate3d(var(--entry-x), var(--entry-y), 0); opacity: 0; }
+  8% { opacity: 1; }
+  65% { transform: translate3d(var(--entry-mid-x), var(--entry-mid-y), 0); }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+.nitrogenCellStep1 .nitrogenCellParticle.adsorbed {
+  animation: nitrogenCellAdsorb 2.1s cubic-bezier(0.4, 0, 0.2, 1) var(--adsorb-delay) forwards;
+  will-change: transform;
+}
+
+@keyframes nitrogenCellAdsorb {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--fall-x), var(--fall-y), 0); }
+}
+
+@keyframes nitrogenGasDrift {
+  from { transform: translate3d(-3px, calc(-1 * var(--drift-y)), 0); }
+  to { transform: translate3d(3px, var(--drift-y), 0); }
+}
+
+.nitrogenCellStep2 .nitrogenCellDewar {
+  animation: nitrogenDewarRise 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes nitrogenDewarRise {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -210px, 0); }
+}
+
+.nitrogenCellStep2 .nitrogenCellParticle.freeGas {
+  animation: nitrogenCellCondense 2s cubic-bezier(0.3, 0.15, 0.35, 1) var(--condense-delay) forwards;
+  will-change: transform;
+}
+
+.nitrogenCellStep2 .nitrogenCellParticle.freeGas.fromTube {
+  animation-name: nitrogenCellFromTube;
+  animation-timing-function: linear;
+}
+
+.nitrogenCellStep2 .nitrogenCellParticle circle {
+  animation: nitrogenCellTurnBlue 0.8s ease-in-out var(--cool-delay) forwards;
+}
+
+.nitrogenCellStep2 .nitrogenCellParticle.freeGas .nitrogenGasMotion {
+  animation: nitrogenGasSettle var(--condense-delay) ease-in-out forwards;
+}
+
+.nitrogenCellStep2 .nitrogenCellGlass {
+  animation: nitrogenGlassCool 0.8s ease-in-out 1.5s forwards;
+}
+
+@keyframes nitrogenGasSettle {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(1.5px, 2px, 0); }
+  65% { transform: translate3d(-1.5px, -2px, 0); }
+}
+
+@keyframes nitrogenGlassCool {
+  to { stroke: rgba(125, 211, 252, 0.8); }
+}
+
+@keyframes nitrogenCellCondense {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--fall-x), var(--fall-y), 0); }
+}
+
+/* Keep molecules inside the narrow tube until they reach the bulb. */
+@keyframes nitrogenCellFromTube {
+  from { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, var(--fall-mid-y), 0); }
+  to { transform: translate3d(var(--fall-x), var(--fall-y), 0); }
+}
+
+@keyframes nitrogenCellTurnBlue {
+  from { fill: #f8fafc; }
+  to { fill: #60a5fa; }
+}
+
+.nitrogenCellOffscreen .nitrogenCellDewar,
+.nitrogenCellOffscreen .nitrogenCellEntry,
+.nitrogenCellOffscreen .nitrogenCellParticle,
+.nitrogenCellOffscreen .nitrogenGasMotion,
+.nitrogenCellOffscreen .nitrogenCellParticle circle,
+.nitrogenCellOffscreen .nitrogenCellGlass {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nitrogenCellEntry,
+  .nitrogenCellParticle,
+  .nitrogenGasMotion,
+  .nitrogenCellParticle circle,
+  .nitrogenCellDewar,
+  .nitrogenCellGlass {
+    animation: none !important;
+  }
+
+  .nitrogenCellStep2 .nitrogenCellDewar {
+    transform: translate3d(0, -210px, 0);
+  }
+
+  .nitrogenCellStep1 .nitrogenCellParticle.adsorbed,
+  .nitrogenCellStep2 .nitrogenCellParticle.freeGas {
+    transform: translate3d(var(--fall-x), var(--fall-y), 0);
+  }
+
+  .nitrogenCellStep2 .nitrogenCellParticle circle {
+    fill: #60a5fa;
+  }
+
+  .nitrogenCellStep2 .nitrogenCellGlass {
+    stroke: rgba(125, 211, 252, 0.8);
+  }
+
+}
+

@@ -1,0 +1,46 @@
+name: Validate application
+on:
+  pull_request:
+  push:
+    branches: [main, 'release-*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install, lint and audit
+        run: |
+          npm ci
+          npm run lint
+          npm audit
+      - name: Install browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qpa-playwright" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/qpa-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Build and verify repository hosting
+        env:
+          QPA_BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npm run build
+          mkdir -p "$RUNNER_TEMP/qpa-preview$QPA_BASE_PATH"
+          cp -a dist/. "$RUNNER_TEMP/qpa-preview$QPA_BASE_PATH"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qpa-preview" > /tmp/qpa-test.log 2>&1 &
+          trap 'cat /tmp/qpa-test.log' EXIT
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-app.mjs
+      - name: Verify root hosting
+        env:
+          QPA_BASE_PATH: /
+        run: |
+          npm run build
+          python3 -m http.server 4176 --bind 127.0.0.1 --directory "$PWD/dist" > /tmp/qpa-root.log 2>&1 &
+          trap 'cat /tmp/qpa-root.log' EXIT
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/qpa-playwright/node_modules/playwright/index.mjs" node scripts/verify-base.mjs 4176 /

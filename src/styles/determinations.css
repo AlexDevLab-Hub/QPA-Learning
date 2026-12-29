@@ -1,0 +1,438 @@
+.determinationGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 34px;
+  margin-top: 42px;
+}
+
+.determinationCard {
+  position: relative;
+  min-height: auto;
+  padding: 32px;
+  border-radius: 32px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(96,165,250,0.16), transparent 34%),
+    linear-gradient(180deg, rgba(2,6,23,0.24), rgba(15,23,42,0.78));
+  box-shadow: 0 30px 90px rgba(0,0,0,0.32);
+}
+
+.determinationCard h3 {
+  margin-top: 24px;
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.determinationCard p {
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+
+.determinationCard span {
+  display: inline-flex;
+  margin-top: 18px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(96,165,250,0.35);
+  background: rgba(96,165,250,0.16);
+  color: #dbeafe;
+  font-weight: 800;
+}
+
+.graphPauseButton {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 5;
+
+  padding: 8px 14px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(96,165,250,0.22);
+
+  background: rgba(2,6,23,0.58);
+  backdrop-filter: blur(18px);
+
+  color: #dbeafe;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.graphPauseButton:hover {
+  transform: translateY(-1px);
+  background: rgba(96,165,250,0.12);
+  border-color: rgba(147,197,253,0.35);
+}
+
+.graphPaused .graphLine,
+.graphPaused .graphBetZone,
+.graphPaused .graphMicroZone,
+.graphPaused .graphPoint {
+  animation-play-state: paused !important;
+}
+
+.animatedGraph {
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+}
+
+.animatedGraph line {
+  stroke: rgba(226,232,240,0.65);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.graphLine {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+}
+
+.graphDesorption {
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.curveBlue {
+  stroke: #60a5fa;
+}
+
+.isothermYellow {
+  stroke: #facc15;
+}
+
+.graphAdsorption {
+  animation: graphAdsorptionCycle 7s linear infinite;
+}
+
+.graphDesorption {
+  animation: graphDesorptionCycle 7s linear infinite;
+}
+
+.graphBetZone,
+.graphMicroZone {
+  fill: none;
+  stroke: #fde047;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  opacity: 0;
+  animation: graphHighlightCycle 7s linear infinite;
+}
+
+.graphPoint {
+  fill: #fde047;
+  filter: drop-shadow(0 0 12px rgba(250,204,21,0.8));
+  opacity: 0;
+  transform-origin: center;
+  animation: graphPointCycle 7s linear infinite;
+}
+
+@keyframes graphAdsorptionCycle {
+  0% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  35% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  86% {
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+}
+
+@keyframes graphDesorptionCycle {
+  0%,
+  35% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  62% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  86% {
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+}
+
+@keyframes graphHighlightCycle {
+  0%,
+  50% {
+    stroke-dashoffset: 120;
+    opacity: 0;
+  }
+
+  61% {
+    opacity: 1;
+  }
+
+  66% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  86% {
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 120;
+    opacity: 0;
+  }
+}
+
+@keyframes graphPointCycle {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  61% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  86% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+body,
+.page,
+.section,
+.textCard,
+.textCard p,
+.textCard h1,
+.textCard h2,
+.textCard h3,
+.heroText,
+.heroText h1,
+.heroText p,
+.determinationCard,
+.determinationCard h3,
+.determinationCard p,
+.betCounter,
+.betCounter p,
+.betCounter span,
+.badge,
+.state,
+.lead {
+  color: #f8fafc !important;
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Firefox */
+html {
+  scrollbar-width: none;
+}
+
+/* IE */
+body {
+  -ms-overflow-style: none;
+}
+
+.graphLine,
+.graphAdsorption,
+.graphDesorption {
+  stroke-linecap: butt !important;
+}
+
+.graphIsoReplay {
+  fill: none;
+  stroke: #facc15;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  opacity: 0;
+}
+
+.graphIsoAdsorption {
+  animation: graphIsoAdsorptionReplay 7s linear infinite;
+}
+
+.graphIsoDesorption {
+  animation: graphIsoDesorptionReplay 7s linear infinite;
+}
+
+.animatedGraph.paused .graphIsoAdsorption,
+.animatedGraph.paused .graphIsoDesorption {
+  animation-play-state: paused !important;
+}
+
+@keyframes graphIsoAdsorptionReplay {
+  0%,
+  58% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+
+  61% {
+    opacity: 1;
+  }
+
+  68% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  86% {
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+}
+
+@keyframes graphIsoDesorptionReplay {
+  0%,
+  68% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  76% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  86% {
+    opacity: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 420;
+    opacity: 0;
+  }
+}
+
+.graphAxisLabel {
+  fill: rgba(226,232,240,0.38);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.graphAxisLabelY {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-90deg);
+}
+
+.textCard h2 {
+  font-size: clamp(38px, 4vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+}
+
+.equipmentButtonWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.pageBadge {
+  width: fit-content;
+  margin: 54px auto 24px;
+  padding: 9px 16px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(96,165,250,0.35);
+
+  background: rgba(96,165,250,0.14);
+  color: #dbeafe;
+
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+

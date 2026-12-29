@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { copyFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { env } from 'node:process'
 
 // GitHub Pages serves static files: emit an entry for each BrowserRouter path.
 // This allows direct access and refresh without altering the hash section links.
@@ -25,5 +26,5 @@ function staticRouteEntries() {
 
 export default defineConfig({
   plugins: [react(), staticRouteEntries()],
-  base: '/Surface-sp-cifique-pour-les-d-butants-/',
+  base: env.QPA_BASE_PATH || '/',
 })

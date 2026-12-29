@@ -1,0 +1,323 @@
+.betSummaryCard {
+  min-height: 520px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.surfaceSceneBox {
+  position: relative;
+  width: min(100%, 520px);
+  padding: 30px 28px 28px;
+
+  border-radius: 32px;
+  border: 1px solid rgba(255,255,255,0.14);
+
+  background:
+    radial-gradient(circle at 50% 12%, rgba(96,165,250,0.14), transparent 34%),
+    linear-gradient(180deg, rgba(2,6,23,0.24), rgba(15,23,42,0.72));
+
+  box-shadow: 0 30px 90px rgba(0,0,0,0.32);
+}
+
+.surfaceSceneSvg {
+  position: relative;
+  width: 100%;
+  height: 360px;
+}
+
+.betSurfaceSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.surfacePath {
+  fill: none;
+  stroke: rgba(96,165,250,0.95);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 14px rgba(96,165,250,0.42));
+}
+
+.smoothSurface {
+  animation: smoothSurfaceCycle 7s ease-in-out infinite;
+}
+
+.porousSurface {
+  opacity: 0;
+  animation: porousSurfaceCycle 7s ease-in-out infinite;
+}
+
+.smoothMolecules circle,
+.porousMolecules circle {
+  fill: #e0f2fe;
+  filter:
+    drop-shadow(0 0 8px rgba(125,211,252,0.9))
+    drop-shadow(0 0 16px rgba(96,165,250,0.35));
+}
+
+.smoothMolecules {
+  animation: smoothMoleculesCycle 7s ease-in-out infinite;
+}
+
+.porousMolecules {
+  opacity: 0;
+  animation: porousMoleculesCycle 7s ease-in-out infinite;
+}
+
+.betUpText {
+  fill: #7dd3fc;
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  opacity: 0;
+  filter: drop-shadow(0 0 14px rgba(125,211,252,0.55));
+  animation: betUpCycle 7s ease-in-out infinite;
+}
+
+.sceneLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  color: #dbeafe;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.sceneLabel.limited {
+  animation: limitedLabelCycle 7s ease-in-out infinite;
+}
+
+.sceneLabel.internal {
+  opacity: 0;
+  animation: internalLabelCycle 7s ease-in-out infinite;
+}
+
+.surfaceSceneBox p {
+  max-width: 420px;
+  margin: 8px auto 0;
+  color: #cbd5e1;
+  line-height: 1.65;
+  font-size: 17px;
+}
+
+@keyframes smoothSurfaceCycle {
+  0%, 38% { opacity: 1; }
+  48%, 100% { opacity: 0; }
+}
+
+@keyframes porousSurfaceCycle {
+  0%, 42% {
+    opacity: 0;
+    stroke-dasharray: 560;
+    stroke-dashoffset: 560;
+  }
+
+  56% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes smoothMoleculesCycle {
+  0%, 38% { opacity: 1; }
+  48%, 100% { opacity: 0; }
+}
+
+@keyframes porousMoleculesCycle {
+  0%, 52% { opacity: 0; }
+  62%, 100% { opacity: 1; }
+}
+
+@keyframes limitedLabelCycle {
+  0%, 38% { opacity: 1; }
+  48%, 100% { opacity: 0; }
+}
+
+@keyframes internalLabelCycle {
+  0%, 48% { opacity: 0; }
+  58%, 100% { opacity: 1; }
+}
+
+@keyframes betUpCycle {
+  0%, 56% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  66%, 90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.conclusionPauseButton {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 20;
+
+  width: 42px;
+  height: 34px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+  border: 1px solid rgba(96,165,250,0.28);
+  background: rgba(15,23,42,0.72);
+
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 18px rgba(0,0,0,0.22);
+}
+
+.conclusionPauseButton:hover {
+  background: rgba(30,41,59,0.9);
+  border-color: rgba(96,165,250,0.45);
+}
+
+.betSummaryCard.paused *,
+.betSummaryCard.paused *::before,
+.betSummaryCard.paused *::after {
+  animation-play-state: paused !important;
+}
+
+.qualityCard {
+  animation: qualityCardPulse 4s ease-in-out infinite;
+}
+
+@keyframes qualityCardPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(96,165,250,0.08),
+      0 0 28px rgba(96,165,250,0.16),
+      inset 0 0 28px rgba(96,165,250,0.06);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(96,165,250,0.18),
+      0 0 55px rgba(96,165,250,0.35),
+      inset 0 0 38px rgba(96,165,250,0.12);
+  }
+}
+
+.qualityCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+
+  box-shadow:
+    0 0 40px rgba(96,165,250,0.25),
+    0 0 80px rgba(96,165,250,0.18);
+
+  animation: qualityGlow 4s ease-in-out infinite;
+}
+
+@keyframes qualityGlow {
+  0%, 100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.qualityCard::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(96,165,250,0.18),
+      rgba(34,211,238,0.08) 28%,
+      transparent 58%
+    );
+
+  opacity: 0.75;
+  filter: blur(18px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.journeyNav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  margin: 24px auto 60px;
+}
+
+.journeyLabel {
+  font-size: 0.9rem;
+  color: rgba(226,232,240,0.75);
+  letter-spacing: 0.04em;
+}
+
+.journeyLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.journeyLink {
+  padding: 10px 18px;
+
+  border-radius: 999px;
+  border: 1px solid rgba(96,165,250,0.18);
+
+  background: rgba(96,165,250,0.08);
+
+  color: #dbeafe;
+  text-decoration: none;
+  font-weight: 600;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.journeyLink:hover {
+  transform: translateY(-2px);
+
+  background: rgba(96,165,250,0.14);
+
+  border-color: rgba(96,165,250,0.35);
+}
+
+.journeyLink.active {
+  background: rgba(96,165,250,0.18);
+  border-color: rgba(96,165,250,0.45);
+
+  box-shadow:
+    0 0 20px rgba(96,165,250,0.18);
+}
+
