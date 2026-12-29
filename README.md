@@ -44,7 +44,9 @@ QPA Learning permet de découvrir les principes scientifiques et les équipement
 | ESLint et Playwright | Analyse statique et vérifications automatisées |
 | GitHub Actions et GitHub Pages | Validation et publication |
 
-## Démarrage
+## Installation et exécution en local
+
+La consultation de la plateforme en ligne ne nécessite aucune installation. La procédure ci-dessous s'adresse aux personnes souhaitant exécuter le code source localement à des fins de développement, de test ou de maintenance.
 
 Prérequis : Node.js 22.18+ (branche 22 LTS) et npm.
 
